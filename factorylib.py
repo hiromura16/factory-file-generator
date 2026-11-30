@@ -772,18 +772,20 @@ def create_app(kind, title, adapter):
     # 生成条件の検証は接続先に書き込む試験を意味しない。
     @app.post(
         "/api/presets/{identity}",
-        summary='ひな型を保存',
+        summary='未登録のひな型を保存（旧API）',
         tags=['設定・ひな型'],
+        responses={403: {'description': '同梱プリセット'}, 409: {'description': 'IDが登録済み'}},
     )
     def save_preset(identity: str, spec: RunSpec):
-        """IDは英数字・下線・ハイフンで64文字以内です。JSONを検証し、同じIDならひな型を更新します。"""
+        """未登録のIDに保存します。上書きにはプリセット編集APIを使用します。"""
         if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", identity):
             raise HTTPException(
                 422, "プリセットIDは英数字・ハイフン・下線で指定してください"
             )
         preset_library.require_writable(identity)
         require_safe_preset(spec.model_dump(mode="json"))
-        return store.save_preset(identity, checked(spec))
+        saved = preset_library.save(identity, checked(spec), [], create=True)
+        return {key: saved[key] for key in ("id", "name", "spec")}
 
     @app.get(
         "/api/presets/{identity}/export",

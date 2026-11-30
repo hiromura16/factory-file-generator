@@ -131,6 +131,8 @@ curl -fsS &quot;$base/api/preview&quot; \
 </tbody>
 </table>
 <p><code>POST</code> と <code>PUT</code> の本文には <code>Content-Type: application/json</code> を指定します。更新・削除は <code>If-Match</code> がなければ428、版が変わっていれば412です。412では最新の版を取得して差分を確認します。同梱のひな型に対する保存・削除は403です。検証エラーの422では <code>detail</code> の項目と説明を確認します。</p>
+<p>旧 <code>POST /api/presets/{identity}</code> は新規保存専用です。登録済みのユーザープリセットに同じIDを送ると409となり、既存の内容は変わりません。上書きには <code>PUT /api/preset-editor/{identity}</code> と <code>If-Match</code> を使用します。</p>
+<p><code>revision</code> は保存内容・更新日時（<code>updated_at</code>）・タグを含む照合値です。内容が同じ保存でも更新日時が変わるので、以前の版からの上書きは412になります。</p>
 <p>AIには照会、検証、プレビューを使う方針を伝えます。プリセットの保存・削除は運用者の指示を確認してから行い、外部書き込みや公開は、実行画面または実行APIで条件と承認手順を確認します。<a href="/help/presets.html">画面での操作</a> · <a href="/help/ai.html">テンプレート作成ハーネス</a></p>
 <h2 id="このアプリで取得できる結果">このアプリで取得できる結果</h2>
 <p>ジョブの <code>run_id</code> を保存し、履歴で完了・失敗・停止を判定します。出力一覧が見つからないときはローカルまたはリモートの保存先を確認します。画像取得は保存済み成果物の読み出しです。</p>
